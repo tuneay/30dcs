@@ -31,7 +31,7 @@ let win, mini, board, leaving = false, state = null, alarm = null, hover = null,
 const send = (w, ...a) => { if (w && !w.isDestroyed()) w.webContents.send(...a); };
 const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.cjs'), autoplayPolicy: 'no-user-gesture-required' };
 const page = (f) => path.join(__dirname, '..', 'app', f);
-function lock(w) { w.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e) => e.preventDefault()); }
+function lock(w) { w.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e) => e.preventDefault()); for (const e of ['focus', 'show', 'blur']) w.on(e, () => send(w, 'front', e !== 'blur')); }
 
 function visible(b) { // Çıkarılmış bir ekranda kalan pencere geri getirilir
   if (!b) return null;

@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| **Windows 10 / 11** | **[30Dcs-Kurulum.exe](../../releases/latest/download/30Dcs-Kurulum.exe)** |
-| Mac (M1 ve sonrası) | [30Dcs-Mac.zip](../../releases/latest/download/30Dcs-Mac.zip) |
-| Tarayıcı, kurulumsuz | [30Dcs-web.html](../../releases/latest/download/30Dcs-web.html) |
+| **Windows 10 / 11** | **[30Dcs-Kurulum.exe](https://github.com/tuneay/30dcs/releases/latest/download/30Dcs-Kurulum.exe)** |
+| Mac (M1 ve sonrası) | [30Dcs-Mac.zip](https://github.com/tuneay/30dcs/releases/latest/download/30Dcs-Mac.zip) |
+| Tarayıcı, kurulumsuz | [30Dcs-web.html](https://github.com/tuneay/30dcs/releases/latest/download/30Dcs-web.html) |
 
 ### Windows'a kurma
 

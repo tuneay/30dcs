@@ -1,4 +1,4 @@
-// İki pencereyi gerçek uygulamada sürer: node test/board.cjs (iki sanal ekran için scripts/iki-ekran.sh ile)
+// İki pencereyi gerçek uygulamada sürer: node test/board.cjs. Tek ekranda da, iki ekranda da geçer
 const { _electron } = require('playwright'); const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), '30dcs-b-')), shots = path.join(root, 'scratch'); fs.mkdirSync(shots, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), file = () => JSON.parse(fs.readFileSync(path.join(dir, '30dcs.json'), 'utf8')), ok = (t) => console.log('✓', t), errs = [];

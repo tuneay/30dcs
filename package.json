@@ -1,6 +1,6 @@
 {
   "name": "30dcs",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Sahnesi çalıştıkça ilerleyen çalışma saati",
   "main": "desktop/main.cjs",
   "scripts": {
