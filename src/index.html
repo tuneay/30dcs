@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data:">
+<title>30Dcs+</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-phase="setup">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<aside class="band" id="band" aria-label="Overclock, 30 günlük bilgisayar bilimi turu"></aside>
+<header class="bar">
+  <div class="logo" id="logo" role="img" aria-label="30Dcs artı"></div>
+  <nav class="tools" id="tools"></nav>
+</header>
+
+<main class="room" id="room">
+  <div class="what" id="what"></div>
+  <div class="dial" id="dial">
+    <button class="step" id="less" aria-label="5 dakika azalt"></button>
+    <div class="digits" id="digits" role="timer" aria-live="off"></div>
+    <button class="step" id="more" aria-label="5 dakika artır"></button>
+  </div>
+  <div class="under" id="under"></div>
+</main>
+
+<footer class="day" id="day"></footer>
+<div id="layer"></div>
+<div class="notice-spot" id="notices" role="status"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.mini { -webkit-app-region: drag; }
+.mini main { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.mini .digits, .mini .digits[data-len="6"] { --fs: 74px; } .mini .digits[data-len="6"] { --fs: 64px; }
+.mini .now { font-size: 13px; gap: 7px; padding: 0 14px; } .mini .clip { width: 12px; height: 9px; border-radius: 3px; }
+.mini nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 6px; padding: 0 0 10px; opacity: 0; transform: translateY(6px); transition: opacity 180ms, transform 260ms var(--ease); }
+.mini nav .button { -webkit-app-region: no-drag; background: rgb(40 40 42 / .86); color: var(--text); box-shadow: inset 0 0 0 1px var(--hairline); } .mini nav .button:hover { background: rgb(70 70 72 / .92); }
+.mini main { transition: transform 260ms var(--ease); }
+.mini.over nav { opacity: 1; transform: none; } .mini.over main { transform: translateY(-14px); }

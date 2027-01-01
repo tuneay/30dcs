@@ -1,0 +1,62 @@
+{
+  "name": "30dcs",
+  "version": "1.1.0",
+  "description": "Sahnesi çalıştıkça ilerleyen çalışma saati",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "test": "node --test test/core.test.mjs",
+    "win": "node build.mjs && electron-builder --win --x64 && node scripts/installer.mjs",
+    "mac": "node build.mjs && electron-builder --mac --arm64"
+  },
+  "author": "30Dcs",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "jetbrains-mono": "^1.0.6",
+    "lucide-static": "^1.98.0"
+  },
+  "productName": "30Dcs",
+  "private": true,
+  "build": {
+    "appId": "com.dcs30.app",
+    "productName": "30Dcs",
+    "files": [
+      "app/**",
+      "desktop/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "tr",
+      "en-US",
+      "en"
+    ],
+    "compression": "maximum",
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.education",
+      "darkModeSupport": true,
+      "identity": null
+    }
+  }
+}
