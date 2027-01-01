@@ -1,0 +1,34 @@
+# Yayınlanan kurulum dosyasını gerçek bir Windows'ta kurar, üstüne bir daha kurar ve uygulamayı baştan sona sürer.
+name: Windows denemesi
+on:
+  workflow_dispatch:
+  release: { types: [published] }
+permissions: { contents: read }
+jobs:
+  kur-ve-dene:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}', PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1', ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright@1
+      - run: gh release download --pattern 30Dcs-Kurulum.exe
+      - name: Kur, kayıt bırak, üstüne yeniden kur
+        shell: pwsh
+        run: |
+          Start-Process .\30Dcs-Kurulum.exe /S -Wait
+          New-Item -ItemType Directory -Force "$env:APPDATA\30Dcs" | Out-Null
+          Set-Content "$env:APPDATA\30Dcs\30dcs.json" '{"sessions":[]}'
+          Start-Process .\30Dcs-Kurulum.exe /S -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\30Dcs\30Dcs.exe"
+          if (!(Test-Path $exe)) { throw 'uygulama kurulmadi' }
+          if (!(Test-Path "$env:APPDATA\30Dcs\30dcs.json")) { throw 'kayitlar silindi' }
+          if (!(Test-Path ([Environment]::GetFolderPath('Desktop') + '\30Dcs.lnk'))) { throw 'masaustu kisayolu yok' }
+          "APP_EXE=$exe" >> $env:GITHUB_ENV
+      - run: node test/desktop.cjs
+      - run: node test/board.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: ekranlar, path: scratch/*.png, if-no-files-found: ignore }
