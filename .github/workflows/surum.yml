@@ -1,0 +1,105 @@
+# Her değişiklikte paketleri derler; kurulumu gerçek Windows'ta, uygulamayı gerçek Mac'te baştan sona dener.
+# "Run workflow" ile elle çalıştırılınca, denemeler geçerse, package.json'daki sürümü Releases sayfasında yayınlar.
+name: Sürüm
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: surum, cancel-in-progress: false }
+env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+jobs:
+  windows-paketi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: NSIS
+        run: |
+          al() { d=~/.cache/electron-builder/$1; mkdir -p "$d"; curl -fsSL -o "$d.7z" "https://github.com/electron-userland/electron-builder-binaries/releases/download/$1/$1.7z"; echo "$2  $d.7z" | sha256sum -c; 7z x -y -o"$d" "$d.7z" > /dev/null; }
+          al nsis-3.0.4.1 9877df902530f96357d13a7a31ae2b9df67f48b11ffc9a1700a7c961574ec5fa
+          al nsis-resources-3.4.1 593a9a92ef958321293ac6a2ee61e64bf1bd543142a5bd6b3d310709cc924103
+          find ~/.cache/electron-builder -name makensis -exec chmod +x {} +
+      - run: npm run win
+      - run: mkdir cikti && mv dist/30Dcs-Kurulum-*.exe cikti/30Dcs-Kurulum.exe && cp web/30dcs.html cikti/30Dcs-web.html
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: cikti/, compression-level: 0, retention-days: 7 }
+
+  windows-denemesi:
+    needs: windows-paketi
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: cikti }
+      - name: Kur, kayıt bırak, üstüne yeniden kur
+        shell: pwsh
+        run: |
+          Start-Process .\cikti\30Dcs-Kurulum.exe /S -Wait
+          New-Item -ItemType Directory -Force "$env:APPDATA\30Dcs" | Out-Null
+          Set-Content "$env:APPDATA\30Dcs\30dcs.json" '{"sessions":[]}'
+          Start-Process .\cikti\30Dcs-Kurulum.exe /S -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\30Dcs\30Dcs.exe"
+          if (!(Test-Path $exe)) { throw 'uygulama kurulmadi' }
+          if ((Get-Content "$env:APPDATA\30Dcs\30dcs.json") -ne '{"sessions":[]}') { throw 'kayitlar degisti' }
+          if (!(Test-Path ([Environment]::GetFolderPath('Desktop') + '\30Dcs.lnk'))) { throw 'masaustu kisayolu yok' }
+          "APP_EXE=$exe" >> $env:GITHUB_ENV
+          "kuruldu: $((Get-Item $exe).VersionInfo.FileVersion)"
+      - run: node test/desktop.cjs
+      - run: node test/board.cjs
+      - name: Kaldır
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\30Dcs\Kaldir.exe" /S -Wait; Start-Sleep 5
+          if (Test-Path "$env:LOCALAPPDATA\Programs\30Dcs\30Dcs.exe") { throw 'kaldirilmadi' }
+          if (!(Test-Path "$env:APPDATA\30Dcs\30dcs.json")) { throw 'kaldirma kayitlari sildi' }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: windows-ekranlari, path: scratch/*.png, if-no-files-found: ignore, retention-days: 7 }
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run mac
+      - name: İmzala ve paketle
+        run: |
+          codesign --force --deep --sign - dist/mac-arm64/30Dcs.app && codesign --verify --deep --strict dist/mac-arm64/30Dcs.app
+          mkdir cikti && ditto -c -k --keepParent dist/mac-arm64/30Dcs.app cikti/30Dcs-Mac.zip
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1
+      - run: node test/desktop.cjs
+        env: { APP_EXE: dist/mac-arm64/30Dcs.app/Contents/MacOS/30Dcs }
+      - run: node test/board.cjs
+        env: { APP_EXE: dist/mac-arm64/30Dcs.app/Contents/MacOS/30Dcs }
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: cikti/, compression-level: 0, retention-days: 7 }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: mac-ekranlari, path: scratch/*.png, if-no-files-found: ignore, retention-days: 7 }
+
+  yayinla:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [windows-denemesi, mac]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: cikti }
+      - uses: actions/download-artifact@v8
+        with: { name: mac, path: cikti }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          S=$(node -p "require('./package.json').version")
+          gh release create "v$S" cikti/* --target "$GITHUB_SHA" --title "30Dcs $S" --notes-file SURUM.md

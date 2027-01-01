@@ -7,8 +7,8 @@
     "build": "node build.mjs",
     "start": "node build.mjs && electron .",
     "test": "node --test test/core.test.mjs",
-    "win": "node build.mjs && electron-builder --win --x64 && node scripts/installer.mjs",
-    "mac": "node build.mjs && electron-builder --mac --arm64"
+    "win": "node build.mjs && electron-builder --win --x64 --publish never && node scripts/installer.mjs",
+    "mac": "node build.mjs && electron-builder --mac --arm64 --publish never"
   },
   "author": "30Dcs",
   "license": "UNLICENSED",
